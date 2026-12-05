@@ -27,6 +27,15 @@ h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wr
 .bakb .setr{margin-top:0}
 .bak details{margin-top:10px}.bak summary{cursor:pointer;font-size:14px;min-height:32px}
 .bak textarea{width:100%;margin-top:8px;font:14px ui-monospace,monospace;border-radius:10px;padding:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}
+.helpb{grid-column:2;grid-row:1;justify-self:end;align-self:start;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+#help{border:0;padding:0;border-radius:16px;max-width:640px;width:calc(100% - 24px);max-height:calc(100% - 40px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#help::backdrop{background:rgba(5,15,30,.6)}
+.hlp{padding:18px 20px 22px;font-size:15px;line-height:1.55}
+.hlph{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;background:var(--card);padding:6px 0}
+.hlp h2{font-size:22px}.hlp h3{font:700 16px Archivo,sans-serif;margin:18px 0 4px}.hlp p{margin:6px 0}.hlp ul{margin:6px 0;padding-left:20px}.hlp li{margin:4px 0}
+.hlp a{color:light-dark(#0f5c8c,#8cc8ee)}
+.hlpx{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:18px;cursor:pointer}
+.hlp .hlpok{width:100%;margin-top:18px;background:var(--blue);color:#fff;border:0}
 body.one .seg{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .setg .chk{display:flex!important;align-items:center;gap:10px;min-height:44px}
 .setg .chk input{width:22px;height:22px;min-height:0}
@@ -132,7 +141,7 @@ body.arr .tiles [data-k]{outline:2px dashed rgba(255,255,255,.55);outline-offset
 </style>
 <header class="top">
   <div class="wrap">
-    <div class="hd"><link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet"><h1 class="logo2" title="Notvorrat für 30 Tage" aria-label="PrepX"><span class="l2t">PREP<span class="l2x">X</span></span><i class="l2o" aria-hidden="true"></i></h1>
+    <div class="hd"><button type="button" class="helpb" id="helpB" aria-haspopup="dialog">? Hilfe</button><link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet"><h1 class="logo2" title="Notvorrat für 30 Tage" aria-label="PrepX"><span class="l2t">PREP<span class="l2x">X</span></span><i class="l2o" aria-hidden="true"></i></h1>
     <!--GAS--><a class="gasB" href="https://www.bundesnetzagentur.de/gasversorgung" target="_blank" rel="noopener" title="Aktuelle Lage der Gasversorgung bei der Bundesnetzagentur"><span class="gl" style="display:none"></span><span><b>Lagebericht</b><small>Bundesnetzagentur →</small></span></a><!--/GAS--><label class="g20b"><span class="g20h"><span>Erstmals unter 20 %</span><i id="g20s" class="g20s" role="img"></i></span><input type="date" id="g20i" value="" aria-label="Datum erstmals unter 20 Prozent"><small id="g20d" class="g20d"></small></label></div>
     <div class="cards" id="cards"></div>
     <div class="stats">
@@ -167,6 +176,26 @@ body[data-v=dash] main .foot{display:none}
 .ctl{padding-top:6px}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </style>
+<dialog id="help" aria-labelledby="helpT"><div class="hlp">
+<div class="hlph"><h2 id="helpT">So funktioniert PrepX</h2><button type="button" class="hlpx" id="helpX" aria-label="Hilfe schließen">✕</button></div>
+<p>PrepX hilft dir, einen Notvorrat für einen oder zwei Haushalte zu planen: was du schon hast, was fehlt, was es kostet und wie lange alles reichen würde.</p>
+<h3>1. Einrichten</h3>
+<p>Tippe unten auf <b>Übersicht</b> und scrolle zu <b>Einstellungen</b>. Gib deinem Haushalt einen Namen, trage die Personenzahl ein und lege fest, für wie viele Tage du planst (das Bundesamt für Bevölkerungsschutz empfiehlt rund 10 Tage). Willst du einen zweiten Haushalt mitplanen, etwa für Eltern, setze den Haken bei <b>Zweiten Haushalt nutzen</b>. Die Zielmengen für Wasser, Essen, Gas und Medikamente passen sich automatisch an.</p>
+<h3>2. Bestand eintragen</h3>
+<p>Tippe unten auf deinen Haushalt. Bei jeder Position gibt es:</p>
+<ul><li><b>Habe:</b> wie viel schon da ist, mit − und + oder direkt als Zahl.</li><li><b>von:</b> die Zielmenge. Du kannst sie ändern.</li><li><b>Bestellt:</b> was unterwegs ist. Ist es angekommen, setze den Haken bei <b>angekommen</b>, dann wird es zu „Habe“ dazugezählt.</li><li><b>Papierkorb:</b> nimmt eine Position heraus, die du nicht brauchst. Ganz unten unter „Herausgenommen“ holst du sie zurück.</li></ul>
+<p>Tippe auf eine Kategorie wie „Wasser“ oder „Kochen“, um sie ein- oder auszuklappen. Ganz unten fügst du mit <b>+ Position hinzufügen</b> eigene Sachen hinzu.</p>
+<h3>3. Übersicht lesen</h3>
+<ul><li><b>Offen:</b> was noch fehlt und was es ungefähr kostet. Der Ring zeigt, wie viel vom Vorrat schon da ist, hellblau ist Bestelltes.</li><li><b>Durchhalten:</b> wie viele Tage der Vorrat reicht. Wasser ist die harte Grenze. Fertignudeln zählen nur, wenn Kocher und Gas da sind, Konserven und Knäckebrot immer. Rot heißt unter 7 Tage, gelb unter dem Planungszeitraum, grün ausreichend.</li><li><b>Gasspeicher:</b> Link zum Lagebericht der Bundesnetzagentur. Darunter kannst du ein eigenes Datum eintragen, etwa aus einer Prognose, und siehst die verbleibenden Tage.</li></ul>
+<p>Kacheln lassen sich verschieben: kurz gedrückt halten und ziehen.</p>
+<h3>4. Einkaufen</h3>
+<p>Unter <b>Einkaufen</b> steht automatisch alles, was in deinen Haushalten noch fehlt, abzüglich des Bestellten. Mit <b>Liste kopieren</b> schickst du sie dir als Text. Die Häkchen dort sind nur fürs Abhaken im Laden und werden nicht gespeichert.</p>
+<h3>5. Speichern und sichern</h3>
+<p>Alles wird automatisch gespeichert, aber <b>nur in diesem Browser auf diesem Gerät</b>. Es gibt kein Konto und keinen Server. Wenn du Browser- oder Websitedaten löschst, ein privates Fenster nutzt oder auf iPhones die Seite länger nicht öffnest, können die Einträge verloren gehen. Sichere deshalb ab und zu über <b>Übersicht → Einstellungen → Sicherung speichern</b>. Mit <b>Sicherung laden</b> holst du alles zurück, auch auf einem anderen Gerät.</p>
+<h3>Gut zu wissen</h3>
+<p>Mengen und Preise sind grobe Richtwerte. Lagere Vorräte kühl und trocken, Gaskartuschen nie in der Hitze, und nutze Campingkocher drinnen nur bei offenem Fenster. Mehr Tipps gibt es beim <a href="https://www.bbk.bund.de/" target="_blank" rel="noopener">Bundesamt für Bevölkerungsschutz (BBK)</a>.</p>
+<button type="button" class="setr hlpok" id="helpOk">Verstanden</button>
+</div></dialog>
 <nav class="ctl"><div class="wrap seg" id="seg">
   <button data-v="me" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path><path d="M10 21v-6h4v6"></path></svg><span>Bei mir</span></button>
   <button data-v="dad" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"></circle><path d="M5 21v-1.5A5.5 5.5 0 0 1 10.5 14h3a5.5 5.5 0 0 1 5.5 5.5V21"></path></svg><span>Beim Vater</span></button>
@@ -548,6 +577,10 @@ function dEnd(){if(!dg)return;clearTimeout(dg.timer);const was=dg.active&&dg.mov
   document.addEventListener('mousemove',e=>dMove(e,e.clientX,e.clientY));document.addEventListener('mouseup',dEnd);
   t.addEventListener('contextmenu',e=>{if(e.target.closest('[data-k]')&&!e.target.closest('input,a'))e.preventDefault()});
   const h=document.createElement('p');h.className='dhint';h.textContent='Tipp: Kachel kurz gedrückt halten und an die gewünschte Stelle ziehen.';t.append(h)}}
+{const d=document.getElementById('help'),o=()=>{try{d.showModal()}catch(e){d.setAttribute('open','')}},c=()=>{try{d.close()}catch(e){d.removeAttribute('open')}};
+ document.getElementById('helpB').addEventListener('click',o);document.getElementById('helpX').addEventListener('click',c);document.getElementById('helpOk').addEventListener('click',c);
+ d.addEventListener('click',e=>{if(e.target===d)c()});
+ try{if(!localStorage.getItem('prepx-help-seen')){localStorage.setItem('prepx-help-seen','1');setTimeout(o,400)}}catch(e){}}
 let restoreY=null;
 try{const u=JSON.parse(localStorage.getItem('notvorrat30-ui')||'{}');if(['me','dad','all','shop','dash'].includes(u.view))view=u.view;only=false;if(typeof u.y==='number'&&Date.now()-(u.t||0)<60000)restoreY=u.y}catch(e){}
 for(const x of document.querySelectorAll('#seg button')){x.setAttribute('aria-pressed',x.dataset.v==='open'?only:x.dataset.v===view)}
