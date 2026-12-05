@@ -22,6 +22,11 @@ h1,h2{font-family:Archivo,system-ui,sans-serif;margin:0;line-height:1.05;text-wr
 </style>
 <style>body.one #seg button[data-v=dad],body.one .tiles [data-k=dad],body.one .tiles [data-k=svd]{display:none!important}
 .set .store{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.08)}
+.bak{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.25)}
+.bakb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.bakb .setr{margin-top:0}
+.bak details{margin-top:10px}.bak summary{cursor:pointer;font-size:14px;min-height:32px}
+.bak textarea{width:100%;margin-top:8px;font:14px ui-monospace,monospace;border-radius:10px;padding:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff}
 body.one .seg{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .setg .chk{display:flex!important;align-items:center;gap:10px;min-height:44px}
 .setg .chk input{width:22px;height:22px;min-height:0}
@@ -375,7 +380,7 @@ function render(){
   try{const u=JSON.parse(localStorage.getItem('notvorrat30-ui')||'{}');u.view=view;u.only=only;localStorage.setItem('notvorrat30-ui',JSON.stringify(u))}catch(e){}
   document.body.dataset.v=view;
   if(view==='dash'){const c=cfg(),tf=(k,l)=>'<label>'+l+'<input type="text" maxlength="20" data-cfgt="'+k+'" value="'+esc(c[k])+'"></label>',f=(k,l,min,max)=>'<label>'+l+'<input type="number" inputmode="numeric" min="'+min+'" max="'+max+'" step="1" data-cfg="'+k+'" value="'+c[k]+'"></label>';
-    out.innerHTML='<section class="set"><h2>Einstellungen</h2><p class="h">Daraus berechnet die App die Zielmengen für Wasser, Essen, Gas und Medikamente sowie die Reichweite. Mengen, die du selbst geändert hast, bleiben wie sie sind.</p><p class="h store"><b>Wichtig:</b> Deine Einträge werden nur in diesem Browser auf diesem Gerät gespeichert, nicht online. Löschst du die Browserdaten oder Websitedaten, oder nutzt du ein anderes Gerät oder ein privates Fenster, sind sie weg bzw. nicht da.</p><div class="setg">'+f('days','Planungszeitraum (Tage)',1,365)+tf('n1','Name Haushalt 1')+f('pMe','Personen '+esc(N1()),1,12)+'<label class="chk"><input type="checkbox" data-cfgb="two"'+(c.two?' checked':'')+'>Zweiten Haushalt nutzen</label>'+(c.two?tf('n2','Name Haushalt 2')+f('pDad','Personen '+esc(N2()),1,12):'')+f('fast','Tage ohne Essen einplanen',0,14)+f('dry','Tage ohne Wasser einplanen (max. 3, nicht empfohlen)',0,3)+'</div><button type="button" class="setr" data-cfgreset="1">Auf Standard zurücksetzen</button></section>';stats();return}
+    out.innerHTML='<section class="set"><h2>Einstellungen</h2><p class="h">Daraus berechnet die App die Zielmengen für Wasser, Essen, Gas und Medikamente sowie die Reichweite. Mengen, die du selbst geändert hast, bleiben wie sie sind.</p><p class="h store"><b>Wichtig:</b> Deine Einträge werden nur in diesem Browser auf diesem Gerät gespeichert, nicht online. Löschst du die Browserdaten oder Websitedaten, oder nutzt du ein anderes Gerät oder ein privates Fenster, sind sie weg bzw. nicht da.</p><div class="bak"><h2>Sichern</h2><p class="h">Speichere deine Einträge als Datei, um sie aufzubewahren oder auf ein anderes Gerät mitzunehmen.</p><div class="bakb"><button type="button" class="setr" data-bak="save">Sicherung speichern</button><button type="button" class="setr" data-bak="load">Sicherung laden</button></div><input type="file" accept=".json,.txt,application/json,text/plain" data-bakfile hidden><details><summary>Oder Sicherungstext einfügen</summary><textarea data-baktxt rows="4" placeholder="Sicherungstext hier einfügen"></textarea><button type="button" class="setr" data-bak="paste">Text einlesen</button></details><p class="h" data-bakmsg aria-live="polite"></p></div><div class="setg">'+f('days','Planungszeitraum (Tage)',1,365)+tf('n1','Name Haushalt 1')+f('pMe','Personen '+esc(N1()),1,12)+'<label class="chk"><input type="checkbox" data-cfgb="two"'+(c.two?' checked':'')+'>Zweiten Haushalt nutzen</label>'+(c.two?tf('n2','Name Haushalt 2')+f('pDad','Personen '+esc(N2()),1,12):'')+f('fast','Tage ohne Essen einplanen',0,14)+f('dry','Tage ohne Wasser einplanen (max. 3, nicht empfohlen)',0,3)+'</div><button type="button" class="setr" data-cfgreset="1">Auf Standard zurücksetzen</button></section>';stats();return}
   if(view==='shop'){shop();return}
   if(view==='all'){total();return}
   const w=view;let html='';
@@ -461,9 +466,19 @@ async function flush(){
   }
 }
 addEventListener('pagehide',()=>{if(dirty){clearTimeout(timer);flush()}});
+function bakMsg(t){const m=out.querySelector('[data-bakmsg]');if(m)m.textContent=t}
+function restore(txt){try{const o=JSON.parse(String(txt).trim());if(!o||typeof o!=='object'||typeof o.me!=='object'||typeof o.dad!=='object')throw 0;localStorage.setItem(LK,JSON.stringify(o));bakMsg('Sicherung geladen, die App startet neu …');setTimeout(()=>location.reload(),600)}catch(e){bakMsg('Das ist keine gültige PrepX-Sicherung.')}}
+function bakAct(k){
+  if(k==='save'){const txt=JSON.stringify(st),d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='prepx-sicherung-'+ds+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){}
+    if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>bakMsg('Sicherung gespeichert und zusätzlich als Text kopiert.'),()=>bakMsg('Sicherung als Datei gespeichert.'));else bakMsg('Sicherung als Datei gespeichert.')}
+  else if(k==='load'){const f=out.querySelector('[data-bakfile]');if(f)f.click()}
+  else if(k==='paste'){const t=out.querySelector('[data-baktxt]');if(t&&t.value.trim())restore(t.value);else bakMsg('Bitte zuerst den Sicherungstext einfügen.')}
+}
 function changed(){dirty=true;syncEl.textContent='Änderung …';stats();clearTimeout(timer);timer=setTimeout(flush,1500)}
 out.addEventListener('click',e=>{
   {const hh=e.target.closest('section.grp:not(.gone)>h2');if(hh){togCol(hh);return}}
+  {const bk=e.target.closest('[data-bak]');if(bk){bakAct(bk.dataset.bak);return}}
   if(e.target.closest('[data-cfgreset]')){delete st.cfg;render();changed();return}
   const cb=e.target.closest('button[data-c]');
   if(cb){const t=cb.textContent;navigator.clipboard.writeText(shopTxt).then(()=>{cb.textContent='Kopiert'},()=>{cb.textContent='Kopieren nicht möglich'}).finally(()=>setTimeout(()=>{cb.textContent=t},2000));return}
@@ -476,6 +491,7 @@ out.addEventListener('click',e=>{
   render();changed();
 });
 out.addEventListener('change',e=>{
+  if(e.target.matches('[data-bakfile]')){const f=e.target.files&&e.target.files[0];if(f){f.text().then(restore,()=>bakMsg('Die Datei konnte nicht gelesen werden.'))}return}
   if(e.target.dataset.cfgt){st.cfg=Object.assign({},st.cfg||{},{[e.target.dataset.cfgt]:String(e.target.value).slice(0,20)});render();changed();return}
   if(e.target.dataset.cfgb){st.cfg=Object.assign({},st.cfg||{},{[e.target.dataset.cfgb]:e.target.checked?1:0});if(!e.target.checked&&view==='dad')view='me';render();changed();return}
   if(e.target.dataset.oa!=null){if(e.target.checked){const i=+e.target.dataset.oa,q=ord(view,i);if(q){set(view,i,'h',have(view,i)+q);st[view][i].o=0;render();changed()}}return}
